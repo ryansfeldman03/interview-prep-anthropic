@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Basics -- Ryan Feldman</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080e1a;--surface:#0f172a;--card:#1a2332;--border:#253047;
+  --accent:#f59e0b;--blue:#3b82f6;--green:#10b981;--red:#ef4444;--purple:#8b5cf6;
+  --text:#f1f5f9;--muted:#94a3b8;--dim:#475569;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:4px;height:54px;position:sticky;top:0;z-index:100;overflow-x:auto}
+.nav-brand{font-size:15px;font-weight:800;color:var(--accent);margin-right:16px;white-space:nowrap;flex-shrink:0}
+.nav-tab{padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);border:none;background:none;transition:all .15s;white-space:nowrap}
+.nav-tab:hover{color:var(--text);background:var(--card)}
+.nav-tab.active{color:var(--accent);background:rgba(245,158,11,.12)}
+
+/* CONTENT */
+.view{display:none;padding:28px 20px;max-width:720px;margin:0 auto}
+.view.active{display:block}
+h2{font-size:22px;font-weight:800;margin-bottom:6px}
+.subtitle{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px}
+.card-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:10px}
+.card p{font-size:14px;line-height:1.8;color:var(--text);margin-bottom:8px}
+.card p:last-child{margin-bottom:0}
+
+/* PRODUCT CARDS */
+.product{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:10px}
+.product-name{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.product-what{font-size:14px;color:var(--text);line-height:1.7;margin-bottom:8px}
+.product-why{font-size:13px;color:var(--muted);line-height:1.6}
+.product-why b{color:var(--green)}
+
+/* NUMBERS */
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.num{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+.num-val{font-size:24px;font-weight:800;color:var(--accent);line-height:1;margin-bottom:3px}
+.num-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+
+/* VS */
+.vs{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:10px}
+.vs-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:8px}
+.vs-point{font-size:13px;line-height:1.7;color:var(--muted);margin-bottom:4px;padding-left:16px;position:relative}
+.vs-point:before{content:'>';color:var(--accent);position:absolute;left:0;font-weight:700}
+
+/* STORIES */
+.story{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.story:hover{border-color:var(--accent)}
+.story-top{display:flex;justify-content:space-between;align-items:center}
+.story-title{font-size:15px;font-weight:700}
+.story-tags{font-size:11px;color:var(--accent);margin-top:2px}
+.story-chevron{color:var(--muted);font-size:14px;transition:transform .2s}
+.story-chevron.open{transform:rotate(180deg)}
+.story-body{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.story-body.show{display:block}
+.story-part{margin-bottom:10px}
+.story-part-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:2px}
+.story-part-text{font-size:13px;line-height:1.7;color:var(--muted)}
+.story-bridge{margin-top:12px;padding:10px 14px;background:rgba(245,158,11,.06);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-size:13px;color:var(--text);line-height:1.6}
+
+/* QUIZ */
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.quiz-q{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:8px;max-width:560px}
+.quiz-hint{font-size:13px;color:var(--dim);margin-bottom:24px}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:600;transition:all .15s}
+.btn-primary{background:var(--accent);color:#0a0f1e}
+.btn-primary:hover{background:#fcd34d}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost{background:none;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--dim)}
+.quiz-answer{display:none;text-align:left;margin-top:20px;padding:18px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:10px;font-size:14px;line-height:1.8;color:var(--text);max-width:600px;width:100%}
+.quiz-answer.show{display:block}
+.quiz-progress{font-size:12px;color:var(--dim);margin-bottom:16px}
+.quiz-done{text-align:center;padding:40px 20px}
+.quiz-done .big{font-size:48px;margin-bottom:12px}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:24px 0}
+.highlight{color:var(--accent);font-weight:600}
+
+@media(max-width:600px){
+  .numbers{grid-template-columns:repeat(2,1fr)}
+  .quiz-q{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Basics</div>
+  <button class="nav-tab active" onclick="showView('story')">My Story</button>
+  <button class="nav-tab" onclick="showView('why')">Why Anthropic</button>
+  <button class="nav-tab" onclick="showView('products')">Products</button>
+  <button class="nav-tab" onclick="showView('winning')">Why We Win</button>
+  <button class="nav-tab" onclick="showView('proof')">My Proof</button>
+  <button class="nav-tab" onclick="showView('quiz')">Practice</button>
+</nav>
+
+<!-- ============ MY STORY ============ -->
+<div id="view-story" class="view active">
+  <h2>My Story</h2>
+  <p class="subtitle">Who you are in 90 seconds. The one thing no other candidate has: you already run on Claude.</p>
+
+  <div class="card">
+    <div class="card-label">The arc of your story</div>
+    <p>After Morgan Stanley, I wanted to get into tech sales. But I kept getting the same answer -- no SaaS experience, no tech background. Nobody would give me a shot. So instead of sitting around waiting, I went to the owner of FiberSeal, a fabric protection company in South Florida, and basically said "let me build your sales operation."</p>
+    <p>There was nothing there when I started. No leads, no playbook, no territory, no process. I had to figure everything out from scratch. Through hard work and a lot of trial and error, I scaled that operation to 500 calls a week and 20 booked meetings a month.</p>
+    <p>Claude was a huge part of how I got there. I used it to automate the research, build outreach, update the CRM, prep for calls -- basically built the entire back-end of the operation on it. So I don't just know the product. I have a firsthand story of how it helped a real business grow. That's something I can talk about authentically with prospects because I lived it.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">The pieces that matter</div>
+    <p><span class="highlight">Morgan Stanley</span> -- This shows I can ramp fast on complex stuff. I was a wealth management intern doing real client-facing work. Learned their Aladdin software platform on my own with no formal training and was delivering independently within three weeks.</p>
+    <p><span class="highlight">The gap</span> -- This is actually an important part of the story. I couldn't get into tech sales the normal way. Instead of accepting that, I went and created my own path. That says a lot about how I approach problems.</p>
+    <p><span class="highlight">FiberSeal</span> -- This is where I proved I can do the work. Went to the owner, pitched myself, and built everything from zero. Along the way I realized the original ICP was wrong, pivoted to country clubs, and figured out what actually worked. Scaled to 20 meetings a month for 6 straight months.</p>
+    <p><span class="highlight">Claude</span> -- This is the differentiator. I didn't just use Claude casually. I built a full system on it -- research, outreach, CRM, morning briefings, email drafts. I have a real use case for how it helped a business grow. No other candidate walking into this interview can say that.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">The thing to keep in mind</div>
+    <p>The story has a natural arc: wanted tech sales, couldn't get in, created my own opportunity, used Claude to figure it out and scale it. When you tell it, lead with what makes you different -- the Claude angle and the FiberSeal build -- not where you went to school. Carl is going to form an impression in the first 30 seconds, so make sure the interesting stuff comes first.</p>
+  </div>
+</div>
+
+<!-- ============ WHY ANTHROPIC ============ -->
+<div id="view-why" class="view">
+  <h2>Why Anthropic</h2>
+  <p class="subtitle">Three real reasons. Each one is specific and verifiable. Not "I love AI."</p>
+
+  <div class="card">
+    <div class="card-label">1. I already use the product</div>
+    <p>This is the strongest reason and the one that's just true. My entire sales operation at FiberSeal runs on Claude. Research, outreach, CRM updates, email drafts, morning briefings -- all of it. I didn't use it once and think "that was cool." I built a real business workflow on it and used it to scale an operation from nothing.</p>
+    <p>That means when I'm talking to a prospect about Claude, I'm not selling them on something I read about. I'm telling them about something I actually did. That's a completely different conversation. Most BDR candidates can talk about the product. I can talk about what it did for a real business.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">2. The mission is structurally different</div>
+    <p>Anthropic is set up as a Public Benefit Corporation. What that actually means is that safety and responsible AI development aren't just things they talk about in marketing -- it's baked into the legal structure of the company. They're required to prioritize it.</p>
+    <p>Compare that to the other players. OpenAI originally started as a nonprofit focused on safe AI development, but they restructured into a for-profit company. Google's AI division is part of one of the biggest advertising companies in the world. Anthropic is the only major AI company where the mission is structurally protected.</p>
+    <p>That matters to me because I want to sell something I actually believe in. It's a lot easier to pick up the phone and prospect when you genuinely stand behind the company you represent.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">3. The timing</div>
+    <p>The numbers speak for themselves. $19B in annual revenue. 1,167% year-over-year growth. 73% of companies buying AI for the first time are choosing Anthropic. 70% of the Fortune 100 are already customers. They launched 75 products in 52 days earlier this year.</p>
+    <p>Think about what Salesforce and AWS looked like in their early scaling years. The people who got in during that phase didn't just have jobs -- they built careers as those companies grew around them. Anthropic is in that same window right now. The sales org is still being built. Getting in now means being part of the foundation, not joining something that's already fully formed.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">About Carl Johnson</div>
+    <p>Carl is the Manager of Sales Development. He was at AssemblyAI before Anthropic -- another AI company -- where he built their outbound engine from scratch. No existing pipeline, no playbook. Before that he was at Boeing, which is a completely different world.</p>
+    <p>The reason this matters is that he and I have the same experience. He built something from nothing at AssemblyAI, I built something from nothing at FiberSeal. He also made a deliberate choice to leave another AI company and come to Anthropic specifically. So when he's interviewing candidates, he's not looking for someone who says "I'm excited about AI." He's looking for someone who has a real, specific reason for wanting to be here. That's what he did, and that's what he respects.</p>
+  </div>
+</div>
+
+<!-- ============ PRODUCTS ============ -->
+<div id="view-products" class="view">
+  <h2>What Anthropic Sells</h2>
+  <p class="subtitle">Each product in plain english. What it is, why companies buy it.</p>
+
+  <div class="card-label" style="margin-bottom:10px">The 6 numbers to know</div>
+  <div class="numbers">
+    <div class="num"><div class="num-val">$19B</div><div class="num-label">ARR</div></div>
+    <div class="num"><div class="num-val">1,167%</div><div class="num-label">YoY Growth</div></div>
+    <div class="num"><div class="num-val">$380B</div><div class="num-label">Valuation</div></div>
+    <div class="num"><div class="num-val">70%</div><div class="num-label">Fortune 100</div></div>
+    <div class="num"><div class="num-val">$2.5B</div><div class="num-label">Claude Code ARR</div></div>
+    <div class="num"><div class="num-val">73%</div><div class="num-label">New Buyer Share</div></div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">Claude API</div>
+    <div class="product-what">This is the core of Anthropic's business. The API gives developers raw access to Claude so they can build whatever they want -- customer service bots, document analysis tools, code review pipelines, internal apps, anything. Companies pay per token, which is basically per word processed.</div>
+    <div class="product-why"><b>Why it matters:</b> Companies don't want a generic chatbot. They want AI that works on their data, in their workflows, with their compliance requirements. The API lets them do that. There are three model tiers to understand: Opus is the most powerful ($5/$25 per million tokens), Sonnet is the sweet spot that most enterprise apps run on ($3/$15), and Haiku is the fastest and cheapest ($1/$5). Companies pick the right tier for each use case. The API also works through AWS Bedrock, Google Vertex, and Microsoft Foundry, so companies can start using Claude without changing their cloud setup. About 80% of the customer base is enterprise. This is the main revenue engine.</div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">Claude Code</div>
+    <div class="product-what">This is an AI coding tool, but it's important to understand how it's different from what's already out there. GitHub Copilot, which most people know, is basically autocomplete for code -- it finishes your next line. Claude Code is a different thing entirely. You give it a real task -- "build this feature," "fix this bug," "refactor this module" -- and it goes and does the whole thing on its own. Developers are using it to do in 20 minutes what used to take hours.</div>
+    <div class="product-why"><b>Why it matters:</b> This is the fastest growing product at $2.5B ARR. The way it spreads is really interesting from a sales perspective. It starts bottom-up: individual developers try it, realize it makes them significantly better, and start telling their teammates about it. It spreads through engineering teams organically. Eventually the VP of Engineering or CTO formalizes it with an enterprise contract. So the BDR opportunity is finding companies where developers are already using it individually and helping convert that into an enterprise deal. The fire is already burning -- you're pouring gas on it. It currently accounts for about 4% of all public GitHub commits, which gives you a sense of how widely it's being used.</div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">MCP (Model Context Protocol)</div>
+    <div class="product-what">MCP is an open standard that Anthropic created to let Claude connect to any external tool or data source. Slack, Salesforce, Gmail, databases, calendars, GitHub -- anything. Before MCP, every integration required custom development. With MCP, you build a connector once and it works everywhere. Anthropic donated it to the Linux Foundation and made it fully open source, so anyone can build connectors and the ecosystem keeps growing on its own. Even OpenAI and Google have adopted it at this point.</div>
+    <div class="product-why"><b>Why it matters:</b> This is what turns Claude from a product into a platform. Once a company has Claude wired into their CRM, their Slack, their internal databases through MCP, Claude isn't a tool they log into anymore. It's infrastructure they run on. Pulling it out means ripping out all those integrations. That's a completely different kind of switching cost than just preferring a different chatbot. And every new connector that gets built makes the whole platform stickier. This is the moat. I actually use MCP myself at FiberSeal -- my CRM updates run through it -- so I can talk about this from experience.</div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">Cowork</div>
+    <div class="product-what">Cowork is a desktop app that launched in January 2026, built specifically for non-technical teams. Legal, finance, HR, operations -- the people in the company who aren't developers but still have work that AI can help with. It has plugins for each business function. Most AI tools today are built for engineers. Cowork is for everyone else.</div>
+    <div class="product-why"><b>Why it matters:</b> This is the enterprise expansion play. Think about it this way: a company starts using the API for their engineering team. Then they ask "what about our legal team? Our finance team? Our ops team?" That's Cowork. What starts as a $50K API deal with engineering can become a $500K enterprise deal when every department is on Claude. From a sales perspective, this is the land-and-expand motion -- you get in through one door and then open up the rest of the building.</div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">Computer Use</div>
+    <div class="product-what">This is exactly what it sounds like. Claude can control a computer -- click buttons, navigate apps, fill out forms, move between windows. It launched March 23, 2026. Think about all the repetitive work people do on computers every day: data entry, moving info between systems, filling out the same reports. Old tools like Zapier or UiPath automate that with fixed scripts, but they break the second anything changes. Claude actually understands what it's looking at, so it can handle exceptions and adapt.</div>
+    <div class="product-why"><b>Why it matters:</b> Every company has workflows where someone is clicking through the same screens all day. This replaces that with AI that can actually think through problems, not just follow a script. The big thing here is that no competitor has shipped anything like this at scale. Anthropic is first. That's a real advantage in a massive market.</div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">Claude Marketplace</div>
+    <div class="product-what">Launched March 6, 2026. Think of it like an app store for enterprise AI. Companies can buy Claude-powered partner apps -- Harvey for legal, GitLab, Snowflake, Rogo for financial research, Replit, Lovable -- all on one Anthropic contract. One invoice, simplified procurement, and Anthropic charges partners 0% commission. The Snowflake partnership alone is $200M and brings 12,600 customers.</div>
+    <div class="product-why"><b>Why it matters:</b> Enterprise buyers hate managing a dozen different AI vendor contracts. Marketplace lets them consolidate everything onto one platform. And from Anthropic's perspective, every partner app a company buys through Marketplace makes their overall commitment bigger and harder to walk away from. For a BDR, it's another expansion lever. Once a company is on the API, you can point them to Marketplace apps that solve problems across other parts of the business.</div>
+  </div>
+
+  <div class="product">
+    <div class="product-name">Constitutional AI + Safety</div>
+    <div class="product-what">This is how Claude develops its values and judgment. Most AI companies bolt content filters on top of their models after the fact. Anthropic does something different -- they train the model to critique its own responses and internalize good judgment from the ground up. It's part of how the model thinks, not a layer added on top. They also have a Responsible Scaling Policy that sets clear safety levels. The core commitment: if their safety measures can't keep up with a model's capabilities, they pause. They don't ship it and hope for the best.</div>
+    <div class="product-why"><b>Why it matters:</b> Every enterprise deal goes through a compliance and legal review. Those teams are going to ask "how do you make sure this thing is safe?" Most AI companies give a vague answer about guardrails. Anthropic has a real structural answer -- safety is trained into the model itself, and because they're a PBC, safety research is a legal requirement, not something they can quietly deprioritize. For regulated industries like finance, healthcare, and government, this is often what tips the decision.</div>
+  </div>
+</div>
+
+<!-- ============ WHY WE WIN ============ -->
+<div id="view-winning" class="view">
+  <h2>Why Anthropic Wins</h2>
+  <p class="subtitle">What makes Anthropic different from each competitor. Simple version.</p>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-label">How to think about competition</div>
+    <p>The instinct when someone brings up a competitor is to start listing reasons why yours is better. That almost never works. It makes you sound defensive and it turns the conversation into a debate instead of a dialogue.</p>
+    <p>The better approach is to get genuinely curious. Ask them how they're using the other tool. Ask what they wish it did better. Let them tell you where the gap is. Then you just connect Claude to that gap. You're not attacking their choice -- you're helping them think through whether something else might work better for their specific situation.</p>
+  </div>
+
+  <div class="vs">
+    <div class="vs-name">vs. OpenAI</div>
+    <div class="vs-point">When companies actually evaluate both side by side, Anthropic wins about 70% of the time. The product speaks for itself in head-to-head comparisons</div>
+    <div class="vs-point">The market is shifting fast. Among companies buying AI for the first time, Anthropic went from 50% to 73% market share in just 10 weeks. OpenAI dropped from 50% to 27% in the same period. That's real momentum, not just a talking point</div>
+    <div class="vs-point">Anthropic built MCP as an open standard and gave it away. Anyone can build on it, and the ecosystem grows on its own. OpenAI keeps everything closed. For enterprises that want flexibility and integrations, that matters a lot</div>
+    <div class="vs-point">The trust story is different. Anthropic is a PBC with safety built into the legal structure. OpenAI started as a safety-focused nonprofit and then restructured into a for-profit. Enterprise buyers who care about long-term direction notice that</div>
+    <div class="vs-point">Computer Use is live and working. Anthropic shipped it. OpenAI hasn't. In a market where everyone promises the future, actually delivering is a real differentiator</div>
+  </div>
+
+  <div class="vs">
+    <div class="vs-name">vs. Google Gemini</div>
+    <div class="vs-point">Claude works everywhere -- AWS, Google Cloud, Azure, or direct. Most companies aren't all-in on one cloud provider, so Claude meets them wherever they already are instead of forcing them into Google's ecosystem</div>
+    <div class="vs-point">There's a governance concern with Google. Enterprise legal and procurement teams get uncomfortable when a massive tech company that competes with them in other areas also controls their AI vendor. Anthropic is independent. No conflicts of interest, no data concerns</div>
+    <div class="vs-point">Google tends to build things that work great inside Google's world and less great outside it. MCP is the opposite -- it's open and connects to everything regardless of what stack you're running</div>
+  </div>
+
+  <div class="vs">
+    <div class="vs-name">vs. Microsoft Copilot</div>
+    <div class="vs-point">Copilot is built on top of OpenAI's models. It's a wrapper, not its own technology. That means its roadmap is dependent on what OpenAI builds, and it doesn't have its own model development. Anthropic controls its own models and its own direction</div>
+    <div class="vs-point">The coding tools are at different levels. Claude Code actually does entire tasks autonomously -- you tell it what to build and it goes and builds it. GitHub Copilot is autocomplete -- it finishes your lines of code for you. Those are fundamentally different things</div>
+    <div class="vs-point">Copilot works great if your entire company lives in Microsoft. But most companies use a mix of tools, and that's where MCP shines -- it connects Claude to anything, not just one vendor's ecosystem</div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-label">When someone says "we already use [competitor]"</div>
+    <p>This isn't a wall. It's actually one of the best openings you can get, because now you have something specific to talk about.</p>
+    <p>Start by acknowledging it -- don't fight it. Something like "that makes sense, a lot of our best customers started there too." Then get curious. Ask how they're using it, what the main workflow looks like. Then ask the real question: what's one thing they wish it did better?</p>
+    <p>Whatever they say, that's your opening. Connect Claude to that specific gap. Not a generic pitch about why Claude is great -- the specific thing they just told you they need. Then keep the ask small. 15 minutes to see if you can fill that gap. That's it.</p>
+  </div>
+</div>
+
+<!-- ============ MY PROOF ============ -->
+<div id="view-proof" class="view">
+  <h2>My Proof</h2>
+  <p class="subtitle">These are real stories from your experience. Each one shows something different about how you work, and each one connects naturally back to Anthropic. Know the core of each story well enough that you can tell it conversationally, not recite it.</p>
+
+  <div class="story" onclick="toggleStory('s1')">
+    <div class="story-top">
+      <div>
+        <div class="story-title">AI Command Center</div>
+        <div class="story-tags">Use when asked about: initiative, going above and beyond, using AI, building systems</div>
+      </div>
+      <div class="story-chevron" id="s1-chev">&#9660;</div>
+    </div>
+    <div class="story-body" id="s1-body">
+      <div class="story-part"><div class="story-part-label">The situation</div><div class="story-part-text">At FiberSeal I was trying to scale outbound, but I was spending 2-3 hours a day just on manual research and admin work. That was the ceiling. I couldn't make more calls or book more meetings because most of my day was eaten up by prep work that wasn't actually selling.</div></div>
+      <div class="story-part"><div class="story-part-label">What I figured out</div><div class="story-part-text">Nobody told me to go build a system. I just realized that if I wanted to scale, I needed to automate the stuff that was eating my time. So I started using Claude to build it piece by piece. First it was research briefs before calls. Then signal-based outreach. Then live CRM updates through MCP. Then morning briefings texted to my phone before I even started dialing. Over time it became a full system that ran the back-end of the entire operation.</div></div>
+      <div class="story-part"><div class="story-part-label">What changed</div><div class="story-part-text">What used to take 3 hours a day took 20 minutes. My outreach volume went up 5x because I wasn't spending all my time on admin anymore. I was actually selling.</div></div>
+      <div class="story-bridge">The connection to Anthropic is straightforward. I didn't just read about Claude or try it once. I used it to build and scale a real sales operation. That's the kind of story I'd be telling prospects every day -- not a pitch, just what actually happened.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="toggleStory('s2')">
+    <div class="story-top">
+      <div>
+        <div class="story-title">FiberSeal Pipeline from Zero</div>
+        <div class="story-tags">Use when asked about: building from scratch, persistence, outbound, overcoming obstacles</div>
+      </div>
+      <div class="story-chevron" id="s2-chev">&#9660;</div>
+    </div>
+    <div class="story-body" id="s2-body">
+      <div class="story-part"><div class="story-part-label">The situation</div><div class="story-part-text">After Morgan Stanley I wanted to break into tech sales, but I kept getting turned down. No SaaS experience, no tech background. Nobody would give me a chance. So instead of waiting around, I went directly to the owner of FiberSeal and said let me build your sales operation. There was literally nothing when I started -- no pipeline, no playbook, no leads, no territory. Just me figuring it out.</div></div>
+      <div class="story-part"><div class="story-part-label">What I figured out</div><div class="story-part-text">Early on I realized the original target customer was wrong. I pivoted to country clubs and luxury properties in South Florida. Built signal monitoring to know when to reach out. A/B tested different openers and found what worked -- went from a 1% reply rate to 9% by changing the approach. Created multi-touch cadences. Used Claude to help scale the whole thing once I knew what was working.</div></div>
+      <div class="story-part"><div class="story-part-label">What changed</div><div class="story-part-text">Hit 20 meetings a month for 6 consecutive months. Got up to 500 calls a week at peak. Built real, measurable sales experience because nobody was going to hand it to me.</div></div>
+      <div class="story-bridge">The connection to Carl specifically: he did the exact same thing at AssemblyAI. Built an outbound engine where none existed. Different company, different product, but the same challenge and the same skill set. That parallel is real.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="toggleStory('s3')">
+    <div class="story-top">
+      <div>
+        <div class="story-title">Rejection Recovery</div>
+        <div class="story-tags">Use when asked about: handling rejection, resilience, learning from failure, being analytical</div>
+      </div>
+      <div class="story-chevron" id="s3-chev">&#9660;</div>
+    </div>
+    <div class="story-body" id="s3-body">
+      <div class="story-part"><div class="story-part-label">The situation</div><div class="story-part-text">My first two weeks at FiberSeal were rough. Complete silence. I was sending outreach across every channel and getting absolutely nothing back. Zero responses.</div></div>
+      <div class="story-part"><div class="story-part-label">What I figured out</div><div class="story-part-text">The temptation when you're getting no responses is to just try harder -- more volume, more effort. But that doesn't fix the problem if the approach itself is broken. So I went back and read every email I'd sent as if I were the person receiving it. And it clicked -- the personalization felt automated. It wasn't specific enough. People could tell it was mass outreach. So I rebuilt the whole approach around real signals, like renovation projects and property changes. Then I A/B tested the new version against the old one to make sure it wasn't just a gut feeling.</div></div>
+      <div class="story-part"><div class="story-part-label">What changed</div><div class="story-part-text">Reply rate went from 1% to 9%. The fix wasn't working harder. It was diagnosing the actual problem and fixing it systematically.</div></div>
+      <div class="story-bridge">This is how I think about setbacks in general. Rejection without diagnosis is just pain. Rejection with diagnosis is a roadmap. In sales, the people who get better are the ones who figure out why something isn't working, not just the ones who push through it.</div>
+    </div>
+  </div>
+
+  <div class="story" onclick="toggleStory('s4')">
+    <div class="story-top">
+      <div>
+        <div class="story-title">Morgan Stanley Ramp</div>
+        <div class="story-tags">Use when asked about: learning fast, ramping on new products, being self-directed</div>
+      </div>
+      <div class="story-chevron" id="s4-chev">&#9660;</div>
+    </div>
+    <div class="story-body" id="s4-body">
+      <div class="story-part"><div class="story-part-label">The situation</div><div class="story-part-text">First week at Morgan Stanley, I got assigned to work with Aladdin, which is their risk and reward forecasting platform. Complex software, no formal training. They basically said "figure it out."</div></div>
+      <div class="story-part"><div class="story-part-label">What I figured out</div><div class="story-part-text">I taught myself by asking targeted questions and just getting hands-on with the platform. Rather than waiting for someone to walk me through everything, I explored it, broke things, learned how it worked. Then I built a quick-reference guide for the team so other people wouldn't have to go through the same ramp.</div></div>
+      <div class="story-part"><div class="story-part-label">What changed</div><div class="story-part-text">I was delivering independently by week three. My supervisor specifically called out the documentation I built as exceeding expectations.</div></div>
+      <div class="story-bridge">This is relevant because Anthropic's products are technical and they're evolving fast. The way I'd ramp is the same way I learned Aladdin -- give me access, give me a problem to solve, and I'll figure it out. I don't need someone to hold my hand through it.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PRACTICE ============ -->
+<div id="view-quiz" class="view">
+  <h2>Practice</h2>
+  <p class="subtitle">Random questions. Say your answer out loud, then check how you did.</p>
+
+  <div id="quiz-container">
+    <div class="quiz-card" id="quiz-active">
+      <div class="quiz-progress" id="quiz-progress"></div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div class="quiz-hint" id="quiz-hint"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-primary" id="btn-show" onclick="showAnswer()">Show Key Points</button>
+        <button class="btn btn-secondary" id="btn-next" onclick="nextQuestion()" style="display:none">Next Question</button>
+        <button class="btn btn-ghost" id="btn-skip" onclick="nextQuestion()">Skip</button>
+      </div>
+      <div class="quiz-answer" id="quiz-answer"></div>
+    </div>
+    <div class="quiz-done" id="quiz-done" style="display:none">
+      <div class="big">Done.</div>
+      <h2>Nice work.</h2>
+      <p style="color:var(--muted);margin:12px 0 20px;font-size:14px">Run through it again if anything felt shaky.</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Go Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ NAV ============
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============ STORIES ============
+function toggleStory(id){
+  const body=document.getElementById(id+'-body');
+  const chev=document.getElementById(id+'-chev');
+  body.classList.toggle('show');
+  chev.classList.toggle('open');
+}
+
+// ============ QUIZ ============
+const questions=[
+  {q:"Tell me about yourself.",hint:"Your story -- 90 seconds",answer:"UMD Communications, Morgan Stanley (client-facing, learned fast). Wanted tech sales but couldn't get in without experience. Instead of waiting, went to the owner of FiberSeal and built the sales operation from zero. Scaled it to 500 calls/week, 20 meetings/month. Claude was a huge part of how I figured it out and scaled it -- research, outreach, CRM updates, morning briefings. I have a real use case for how Claude helped grow a business."},
+  {q:"Why Anthropic specifically?",hint:"Three real reasons",answer:"1) Already run my operation on Claude every day. 2) PBC -- safety is in the legal DNA, not just marketing. 3) Timing: $19B ARR, 1,167% growth, 73% new buyer market share. This is the early scaling window."},
+  {q:"What are Anthropic's main products?",hint:"Plain english, each one",answer:"API (raw Claude access for developers), Claude Code (autonomous coding tool, $2.5B ARR), MCP (open standard connecting Claude to any tool), Cowork (desktop app for non-technical teams), Computer Use (Claude controls a Mac), Marketplace (app store for enterprise AI apps on one contract), Constitutional AI (safety baked into training)."},
+  {q:"What is Claude Code and why is it growing so fast?",hint:"What it does, how it spreads",answer:"Give it a task and it does the whole thing -- not autocomplete, autonomous. $2.5B ARR. Grows bottom-up: individual developers start using it, word spreads through engineering teams, then the company signs an enterprise deal. 4% of all public GitHub commits."},
+  {q:"What is MCP and why does it matter?",hint:"Plain english",answer:"Open standard that lets Claude connect to any tool -- Slack, Salesforce, databases, anything. Like USB-C for AI. Once Claude is wired into a company's stack through MCP, it's infrastructure, not just a tool. Hard to rip out. More connectors = stickier."},
+  {q:"Why should a company pick Anthropic over OpenAI?",hint:"Don't attack, differentiate",answer:"Win 70% of head-to-head enterprise deals. 73% of new AI buyers choosing Anthropic. MCP is open vs. closed ecosystem. PBC with real safety commitments vs. restructured away from nonprofit. Computer Use is live -- OpenAI hasn't shipped it at scale."},
+  {q:"We already use OpenAI. We're all in.",hint:"How do you handle it?",answer:"Acknowledge it. Get curious about how they're using it. Find the gap -- what do they wish it did better? Connect Claude to that specific gap. Small ask: 15 minutes to see if we fill it."},
+  {q:"What makes you different from every other BDR candidate?",hint:"The thing only you have",answer:"I couldn't get into tech sales, so I went and built a sales operation from scratch at FiberSeal using Claude. I have a real use case for how Claude helped scale a business -- not a demo, not a theory. I lived it. Research, outreach, CRM, the whole operation runs on Claude. No other candidate has that."},
+  {q:"Walk me through a time you built something from scratch.",hint:"FiberSeal story",answer:"FiberSeal: zero pipeline, zero playbook. Diagnosed the ICP was wrong, pivoted to country clubs. Built signal monitoring, A/B tested openers (1% to 9% reply rate), created multi-touch cadences. Result: 20 meetings/month for 6 straight months. Same thing Carl did at AssemblyAI."},
+  {q:"Tell me about a time you faced rejection and how you handled it.",hint:"Diagnosis, not just effort",answer:"First two weeks at FiberSeal: complete silence. Instead of just trying harder, I read every email as if I were the prospect. Found the personalization felt automated. Rebuilt around real renovation signals, A/B tested. Reply rate went from 1% to 9%."},
+  {q:"What does a great BDR day look like?",hint:"How you'd structure it",answer:"Morning 90-minute block for cold calls -- highest energy, no distractions. Midday for account research and building target lists. Afternoon for follow-ups, CRM hygiene, replies. End of day: quick self-debrief on what worked and what to change tomorrow."},
+  {q:"What would your first 30, 60, 90 days look like?",hint:"Ramp plan",answer:"30: Product immersion, shadow calls, learn the ICP. Earn the right to represent Anthropic before reaching out. 60: Execute independently, own my account list, start booking meetings, watch my own data. 90: Contribute beyond quota -- build a sequence the team can use, share insights that help the next BDR ramp faster."},
+  {q:"Why is this a generational career opportunity?",hint:"Timing + scale",answer:"$19B ARR, 1,167% growth, 73% of new buyers choosing Anthropic. 75 products launched in 52 days. 70% of the Fortune 100. This is the Salesforce/AWS early scaling window. The BDRs who get in during this phase build the foundation of the sales org."},
+  {q:"What do you know about Carl Johnson?",hint:"The connection",answer:"Came from AssemblyAI where he built an outbound engine from scratch. Ex-Boeing background. Chose Anthropic deliberately from another AI company. The parallel: we've both built something from nothing. That's a real connection, not a rehearsed line."},
+  {q:"Do you have any questions for me?",hint:"Ask something real",answer:"What does the outbound motion look like day-to-day for your top BDR right now? / What's the biggest gap on the team you're trying to fill with this hire? / What did the ramp look like for BDRs who are crushing it now -- what did their first 60 days look like?"}
+];
+
+let quizOrder=[];
+let quizIdx=0;
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startQuiz(){
+  quizOrder=shuffle(questions);
+  quizIdx=0;
+  document.getElementById('quiz-active').style.display='flex';
+  document.getElementById('quiz-done').style.display='none';
+  renderQ();
+}
+
+function renderQ(){
+  const q=quizOrder[quizIdx];
+  document.getElementById('quiz-progress',(quizIdx+1)+' of '+quizOrder.length);
+  document.getElementById('quiz-progress').textContent=(quizIdx+1)+' of '+quizOrder.length;
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-hint').textContent=q.hint;
+  document.getElementById('quiz-answer').textContent=q.answer;
+  document.getElementById('quiz-answer').classList.remove('show');
+  document.getElementById('btn-show').style.display='';
+  document.getElementById('btn-next').style.display='none';
+  document.getElementById('btn-skip').style.display='';
+}
+
+function showAnswer(){
+  document.getElementById('quiz-answer').classList.add('show');
+  document.getElementById('btn-show').style.display='none';
+  document.getElementById('btn-next').style.display='';
+  document.getElementById('btn-skip').style.display='none';
+}
+
+function nextQuestion(){
+  quizIdx++;
+  if(quizIdx>=quizOrder.length){
+    document.getElementById('quiz-active').style.display='none';
+    document.getElementById('quiz-done').style.display='';
+    return;
+  }
+  renderQ();
+}
+
+// Auto-start quiz when tab is clicked
+startQuiz();
+</script>
+</body>
+</html>
